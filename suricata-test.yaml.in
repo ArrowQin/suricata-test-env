@@ -1,0 +1,102 @@
+%YAML 1.1
+---
+# Suricata Test Environment Configuration
+# Note: Paths use placeholder {{BASE_DIR}}, startup script will auto-replace
+
+vars:
+  address-groups:
+    HOME_NET: "[10.200.1.0/24]"
+    EXTERNAL_NET: "!$HOME_NET"
+  port-groups:
+    HTTP_PORTS: "[80,8080,8081]"
+
+default-log-dir: "{{BASE_DIR}}/logs"
+
+stats:
+  enabled: yes
+  interval: 30
+
+outputs:
+  - fast:
+      enabled: yes
+      filename: fast.log
+      append: yes
+
+  - eve-log:
+      enabled: yes
+      filename: eve.json
+      types:
+        - alert:
+            tagged-packets: yes
+        - http:
+            extended: yes
+        - dns
+        - tls
+        - stats:
+            totals: yes
+            threads: no
+
+  - stats:
+      enabled: yes
+      filename: stats.log
+      append: yes
+      totals: yes
+      threads: no
+
+logging:
+  default-log-level: notice
+  outputs:
+    - console:
+        enabled: yes
+    - file:
+        enabled: yes
+        level: info
+        filename: suricata.log
+
+af-packet:
+  - interface: br-test
+    cluster-id: 99
+    cluster-type: cluster_flow
+    defrag: yes
+
+pcap:
+  - interface: br-test
+
+detect:
+  profile: medium
+  custom-values:
+    toclient-groups: 3
+    toserver-groups: 25
+  sgh-mpm-context: auto
+  inspection-recursion-limit: 3000
+
+app-layer:
+  protocols:
+    http:
+      enabled: yes
+      libhtp:
+         default-config:
+           personality: IDS
+           request-body-limit: 100kb
+           response-body-limit: 100kb
+           request-body-minimal-inspect-size: 32kb
+           request-body-inspect-window: 4kb
+           response-body-minimal-inspect-size: 40kb
+           response-body-inspect-window: 16kb
+           response-body-decompress-layer-limit: 2
+           http-body-inline: auto
+           double-decode-path: no
+           double-decode-query: no
+    tls:
+      enabled: yes
+      detection-ports:
+        dp: 443
+    dns:
+      enabled: yes
+    ssh:
+      enabled: yes
+
+# Rule files
+default-rule-path: "{{BASE_DIR}}/rules"
+rule-files:
+  - test.rules

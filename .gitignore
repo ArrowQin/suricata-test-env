@@ -1,0 +1,19 @@
+# Logs
+logs/
+*.log
+*.json
+*.pid
+
+# Generated config
+suricata-test.yaml
+
+# Editor
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
